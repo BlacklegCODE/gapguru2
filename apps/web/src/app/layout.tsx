@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import "./globals.css";
 import { AppStateProvider } from "@/context/AppStateContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LenisGsapProvider } from "@/components/motion/LenisGsapProvider";
 
 export const metadata: Metadata = {
-  title: "GapGuru // MINDTRACE — Neural Learning Companion",
+  title: "GAPGURU // MINDTRACE — Tactical Learning & Misconception Lab",
   description:
-    "Understand the thinking. Transform the learning. AI-powered personalised learning with MINDTRACE misconception detection and 3D neural cartography.",
+    "Understand the thinking. Transform the learning. AI-powered diagnostic assessments, MINDTRACE misconception detection, and multilingual tutoring.",
 };
 
 export default function RootLayout({
@@ -18,18 +17,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-screen bg-[#030712] font-sans text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
-        {/* Global Futuristic Cosmos Background Image + Cyber Grid */}
-        <div className="pointer-events-none fixed inset-0 -z-20">
-          <Image
-            src="/images/bg-cosmos.jpg"
-            alt=""
-            fill
-            priority
-            className="object-cover opacity-55 transition-opacity duration-500 [html.light_&]:opacity-15"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#030712]/70 via-[#030712]/55 to-[#030712]/90 transition-colors duration-500 [html.light_&]:from-[#eef4ff]/85 [html.light_&]:via-[#e2edff]/75 [html.light_&]:to-[#dbeafe]/90" />
-          <div className="cyber-grid absolute inset-0 opacity-60" />
+      <body className="min-h-screen bg-[#09090b] font-sans text-[#e5e5e5] antialiased selection:bg-[#d92323]/35 selection:text-white">
+        {/* Global Tactical Obsidian + Film Grain Overlay */}
+        <div className="pointer-events-none fixed inset-0 -z-20 bg-[#09090b]">
+          <div className="tactical-grid absolute inset-0 opacity-45" />
+          <div className="film-grain absolute inset-0 opacity-[0.04]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(217,35,35,0.12),transparent_55%)]" />
         </div>
 
         <ThemeProvider>
