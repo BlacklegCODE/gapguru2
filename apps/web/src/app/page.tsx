@@ -83,6 +83,9 @@ export default function LandingPage() {
   const [heroDemoChoice, setHeroDemoChoice] = useState<"on" | "on2" | null>(
     null
   );
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [contactSent, setContactSent] = useState(false);
+  const [activeNav, setActiveNav] = useState<string>("");
   const currentStage = MINDTRACE_STAGES[activeStage];
 
   useEffect(() => {
@@ -149,13 +152,37 @@ export default function LandingPage() {
         duration: 0.8,
         ease: "power2.out",
       });
+
+      gsap.utils.toArray<HTMLElement>("[data-scroll-focus]").forEach((sec) => {
+        gsap
+          .timeline({
+            scrollTrigger: {
+              trigger: sec,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.4,
+            },
+          })
+          .fromTo(
+            sec,
+            { scale: 0.86, opacity: 0.4, filter: "blur(5px)" },
+            { scale: 1.02, opacity: 1, filter: "blur(0px)", ease: "none", duration: 0.5 }
+          )
+          .to(sec, {
+            scale: 0.86,
+            opacity: 0.4,
+            filter: "blur(5px)",
+            ease: "none",
+            duration: 0.5,
+          });
+      });
     }, rootRef);
 
     return () => ctx.revert();
   }, []);
 
   return (
-    <div ref={rootRef} className="relative min-h-screen overflow-hidden">
+    <div ref={rootRef} className="relative min-h-screen overflow-x-clip pt-16">
       <Floating3DScene />
 
       {/* Top Cyan Scroll-Progress Bar */}
@@ -166,16 +193,57 @@ export default function LandingPage() {
         />
       </div>
 
-      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070a12]/80 backdrop-blur-xl">
+      <header className="fixed left-0 right-0 top-0 z-40 border-b border-white/[0.08] bg-[#070a12]/85 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10">
-              <Compass className="h-4 w-4 text-cyan-400" />
-            </div>
+            <Image
+              src="/images/gapguru-logo.svg"
+              alt="GapGuru Logo"
+              width={32}
+              height={32}
+              className="rounded-lg"
+            />
             <span className="font-mono text-sm font-semibold tracking-tight text-white">
               GapGuru
             </span>
           </div>
+
+          <nav className="hidden items-center gap-5 md:flex">
+            {[
+              { id: "home", label: "Home" },
+              { id: "roadmap", label: "Roadmap" },
+              { id: "exam-rescue", label: "Exam Rescue" },
+              { id: "faq", label: "FAQ & Help" },
+              { id: "contact", label: "Contact" },
+            ].map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setActiveNav(item.id);
+                  const el = document.getElementById(item.id);
+                  if (el) {
+                    el.scrollIntoView({ behavior: "smooth", block: "center" });
+                    gsap.to(el, {
+                      scale: 1,
+                      opacity: 1,
+                      filter: "blur(0px)",
+                      duration: 0.35,
+                      overwrite: "auto",
+                    });
+                  }
+                }}
+                className={`border-b-2 pb-0.5 text-xs font-medium transition-colors ${
+                  activeNav === item.id
+                    ? "border-cyan-400 text-cyan-300"
+                    : "border-transparent text-slate-300 hover:text-cyan-300"
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
 
           <div className="flex items-center gap-2.5">
             <ThemeToggle />
@@ -203,7 +271,7 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-20 pt-14 sm:px-8 lg:grid-cols-12 lg:pt-20">
+      <section id="home" className="scroll-mt-24 relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-20 pt-14 sm:px-8 lg:grid-cols-12 lg:pt-20">
         <div className="space-y-6 lg:col-span-7">
           <p
             data-hero-stagger
@@ -348,7 +416,7 @@ export default function LandingPage() {
         </div>
 
         {/* 3D Floating MINDTRACE Crystal Core */}
-        <div className="perspective-1200 lg:col-span-5">
+        <div className="perspective-1200 lg:col-span-5 lg:self-start lg:-mt-4">
           <Tilt3DCard intensity={14}>
             <div
               data-core-float
@@ -373,8 +441,44 @@ export default function LandingPage() {
             <p className="font-mono text-xs uppercase tracking-widest text-cyan-400">
               How MINDTRACE Works
             </p>
+      {/* Exam Rescue Spotlight */}
+      <section id="exam-rescue" data-scroll-focus className="scroll-mt-24 relative z-10 mx-auto max-w-6xl px-4 pb-12 sm:px-8">
+        <div
+          className={`glass-panel flex flex-col items-start justify-between gap-6 rounded-2xl border-amber-400/25 p-6 transition-all sm:flex-row sm:items-center sm:p-8 ${
+            activeNav === "exam-rescue"
+              ? "ring-2 ring-amber-400/70 shadow-[0_0_36px_rgba(251,191,36,0.2)]"
+              : ""
+          }`}
+        >
+          <div className="max-w-2xl space-y-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-400/35 bg-amber-500/15 px-3 py-0.5 font-mono text-[11px] uppercase tracking-wider text-amber-300">
+              New · Exam Rescue Mode
+            </span>
+            <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+              Last-minute exam prep?{" "}
+              <span className="font-editorial font-normal italic text-amber-300">
+                Rescue your weak spots
+              </span>{" "}
+              in minutes.
+            </h2>
+            <p className="text-sm leading-relaxed text-slate-300">
+              Upload or pick your upcoming exam topics and get a rapid-fire
+              triage plan that targets high-yield misconceptions before test
+              day.
+            </p>
+          </div>
+          <Link
+            href="/exam-rescue"
+            className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-amber-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300"
+          >
+            Open Exam Rescue
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+      </section>
+
       {/* How to Use GapGuru — 3D Moving Roadmap */}
-      <section className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-8">
+      <section id="roadmap" data-scroll-focus className="scroll-mt-24 relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-8">
         <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-cyan-300">
@@ -563,6 +667,123 @@ export default function LandingPage() {
             </div>
           </div>
         </Tilt3DCard>
+      </section>
+
+      {/* FAQ & Help + Contact Us */}
+      <section
+        id="faq"
+        data-scroll-focus
+        className="scroll-mt-24 relative z-10 mx-auto max-w-6xl px-4 pb-24 pt-4 sm:px-8"
+      >
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* FAQ & Help */}
+          <div className="space-y-4 lg:col-span-7">
+            <p className="font-mono text-xs uppercase tracking-widest text-cyan-300">
+              Help &amp; FAQ
+            </p>
+            <h2 className="text-2xl font-bold tracking-tight text-white">
+              Frequently Asked Questions
+            </h2>
+            <div className="space-y-3 pt-2">
+              {[
+                {
+                  q: "How is GapGuru different from a normal quiz app?",
+                  a: "Instead of just marking answers right or wrong, MINDTRACE asks why you chose an answer, surfaces the exact misconception, and verifies mastery through Voice Teach-Back.",
+                },
+                {
+                  q: "Can I study my own notes or custom topics?",
+                  a: "Yes! On the Subjects page, you can type any topic or paste lecture notes or code, and GapGuru generates a tailored misconception diagnostic on the fly.",
+                },
+                {
+                  q: "What is Exam Rescue Mode?",
+                  a: "Exam Rescue gives you a rapid-fire triage plan for upcoming exams so you can fix high-yield weak spots in minutes.",
+                },
+                {
+                  q: "Which languages are supported?",
+                  a: "GapGuru supports English, हिंदी (Hindi), and मराठी (Marathi) across tutoring and Voice Teach-Back.",
+                },
+              ].map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={item.q}
+                    className="glass-panel rounded-xl border-white/10 p-4"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      className="flex w-full items-center justify-between gap-3 text-left text-sm font-semibold text-white"
+                    >
+                      <span>{item.q}</span>
+                      <span className="font-mono text-xs text-cyan-300">
+                        {isOpen ? "−" : "+"}
+                      </span>
+                    </button>
+                    {isOpen && (
+                      <p className="mt-2.5 text-xs leading-relaxed text-slate-300">
+                        {item.a}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Contact Us */}
+          <div id="contact" className="scroll-mt-24 lg:col-span-5">
+            <div className="glass-panel rounded-2xl border-cyan-400/25 p-6">
+              <p className="font-mono text-xs uppercase tracking-widest text-cyan-300">
+                Contact &amp; Support
+              </p>
+              <h3 className="mt-1.5 text-xl font-bold text-white">
+                Need help or have feedback?
+              </h3>
+              <p className="mt-1 text-xs text-slate-400">
+                Send us a quick note and our team will get back to you.
+              </p>
+
+              {contactSent ? (
+                <div className="mt-5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 p-4 text-xs text-emerald-200">
+                  Thanks for reaching out! Your message has been received.
+                </div>
+              ) : (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setContactSent(true);
+                  }}
+                  className="mt-4 space-y-3"
+                >
+                  <input
+                    type="text"
+                    required
+                    placeholder="Your name"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 text-xs text-slate-100 outline-none focus:border-cyan-400 [html.light_&]:border-slate-300 [html.light_&]:bg-white [html.light_&]:text-slate-900"
+                  />
+                  <input
+                    type="email"
+                    required
+                    placeholder="Your email"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 px-3.5 py-2.5 text-xs text-slate-100 outline-none focus:border-cyan-400 [html.light_&]:border-slate-300 [html.light_&]:bg-white [html.light_&]:text-slate-900"
+                  />
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="How can we help?"
+                    className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 p-3.5 text-xs text-slate-100 outline-none focus:border-cyan-400 [html.light_&]:border-slate-300 [html.light_&]:bg-white [html.light_&]:text-slate-900"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300"
+                  >
+                    Send Message <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                </form>
+              )}
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

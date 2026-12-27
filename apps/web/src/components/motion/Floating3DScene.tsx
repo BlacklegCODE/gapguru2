@@ -123,6 +123,27 @@ export function Floating3DScene({ compact = false }: { compact?: boolean }) {
           data-depth="28"
           className="absolute bottom-[14%] left-[6%] hidden h-10 w-10 rounded-full border border-indigo-400/35 bg-indigo-500/10 backdrop-blur-md xl:block"
         />
+
+        {/* 3D Floating Cyan Neural Orb (mid left) */}
+        <div
+          data-float-3d
+          data-depth="42"
+          className="absolute left-[14%] top-[48%] hidden h-16 w-16 rounded-full border border-cyan-300/30 bg-gradient-to-br from-cyan-400/20 to-indigo-500/10 backdrop-blur-md shadow-[0_0_32px_rgba(34,211,238,0.22)] md:block"
+        />
+
+        {/* 3D Floating Indigo Wireframe Octagon (top center-right) */}
+        <div
+          data-float-3d
+          data-depth="32"
+          className="absolute right-[22%] top-[14%] hidden h-12 w-12 rotate-12 rounded-2xl border border-indigo-400/35 bg-indigo-500/10 backdrop-blur-md shadow-[0_0_24px_rgba(129,140,248,0.2)] md:block"
+        />
+
+        {/* 3D Floating Amber-Cyan Prism (bottom right) */}
+        <div
+          data-float-3d
+          data-depth="38"
+          className="absolute bottom-[18%] right-[12%] hidden h-14 w-14 rotate-45 rounded-xl border border-amber-400/30 bg-gradient-to-tr from-amber-400/10 to-cyan-400/15 backdrop-blur-md shadow-[0_0_26px_rgba(251,191,36,0.16)] md:block"
+        />
       </div>
     </div>
   );
