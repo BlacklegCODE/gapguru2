@@ -14,17 +14,25 @@ const QUICK_TOPICS = ["Quantum Entanglement", "React useEffect", "Supply & Deman
 export default function SubjectsPage() {
   const router = useRouter();
   const { subjects } = useAppState();
+  const [inputMode, setInputMode] = useState<"topic" | "notes">("topic");
   const [customTopic, setCustomTopic] = useState("");
+  const [sourceText, setSourceText] = useState("");
   const [generating, setGenerating] = useState(false);
   const [genError, setGenError] = useState("");
 
   const handleGenerateTopic = async (topicName?: string) => {
     const target = (topicName ?? customTopic).trim();
-    if (target.length < 2) return;
+    const notes = sourceText.trim();
+    if (inputMode === "topic" && target.length < 2) return;
+    if (inputMode === "notes" && notes.length < 15) return;
     setGenError("");
     setGenerating(true);
     try {
-      const res = await apiClient.generateCustomMindtraceTopic(target);
+      const res = await apiClient.generateCustomMindtraceTopic(
+        inputMode === "topic" ? target : "Custom Notes",
+        "Undergraduate",
+        inputMode === "notes" ? notes : undefined
+      );
       sessionStorage.setItem("gapguru_custom_topic", JSON.stringify(res));
       router.push("/mindtrace?custom=1");
     } catch (err) {
@@ -59,15 +67,42 @@ export default function SubjectsPage() {
 
       {/* Learn Any Topic Bar */}
       <div className="glass-panel rounded-2xl border-cyan-400/25 p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="flex-1">
-            <label
-              htmlFor="custom-topic-input"
-              className="font-mono text-xs uppercase tracking-wider text-cyan-300"
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label
+            htmlFor="custom-topic-input"
+            className="font-mono text-xs uppercase tracking-wider text-cyan-300"
+          >
+            Learn Any Topic (AI-Generated MINDTRACE)
+          </label>
+          <div className="inline-flex rounded-lg border border-slate-700/80 bg-slate-950/70 p-0.5 [html.light_&]:border-slate-300 [html.light_&]:bg-slate-100">
+            <button
+              type="button"
+              onClick={() => setInputMode("topic")}
+              className={`rounded-md px-3 py-1 font-mono text-[11px] transition ${
+                inputMode === "topic"
+                  ? "bg-cyan-500/25 text-cyan-200 [html.light_&]:bg-cyan-600 [html.light_&]:text-white"
+                  : "text-slate-400 hover:text-slate-200 [html.light_&]:text-slate-600"
+              }`}
             >
-              Learn Any Topic (AI-Generated MINDTRACE)
-            </label>
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+              Enter Topic
+            </button>
+            <button
+              type="button"
+              onClick={() => setInputMode("notes")}
+              className={`rounded-md px-3 py-1 font-mono text-[11px] transition ${
+                inputMode === "notes"
+                  ? "bg-cyan-500/25 text-cyan-200 [html.light_&]:bg-cyan-600 [html.light_&]:text-white"
+                  : "text-slate-400 hover:text-slate-200 [html.light_&]:text-slate-600"
+              }`}
+            >
+              Paste Notes / Code
+            </button>
+          </div>
+        </div>
+
+        {inputMode === "topic" ? (
+          <>
+            <div className="mt-3 flex flex-col gap-2 sm:flex-row">
               <input
                 id="custom-topic-input"
                 type="text"
@@ -89,25 +124,58 @@ export default function SubjectsPage() {
                 {generating ? "Generating..." : "Launch MINDTRACE"}
               </button>
             </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">
+              <span className="font-mono text-[11px] text-slate-400">Try:</span>
+              {QUICK_TOPICS.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  disabled={generating}
+                  onClick={() => {
+                    setCustomTopic(t);
+                    handleGenerateTopic(t);
+                  }}
+                  className="rounded-full border border-slate-700/80 bg-slate-900/70 px-3 py-1 font-mono text-[11px] text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200 [html.light_&]:border-slate-300 [html.light_&]:bg-slate-100 [html.light_&]:text-slate-700"
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="mt-3 space-y-2.5">
+            <textarea
+              id="custom-topic-input"
+              rows={3}
+              value={sourceText}
+              onChange={(e) => setSourceText(e.target.value)}
+              placeholder="Paste lecture notes, a syllabus snippet, or a code block—GapGuru will find the trickiest misconception trap..."
+              className="w-full rounded-xl border border-slate-700/80 bg-slate-950/80 p-3.5 text-sm text-slate-100 outline-none focus:border-cyan-400 [html.light_&]:border-slate-300 [html.light_&]:bg-white [html.light_&]:text-slate-900"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setSourceText(
+                    "def add_item(item, target=[]):\n    target.append(item)\n    return target"
+                  )
+                }
+                className="rounded-full border border-slate-700/80 bg-slate-900/70 px-3 py-1 font-mono text-[11px] text-slate-300 hover:border-cyan-400/50 [html.light_&]:border-slate-300 [html.light_&]:bg-slate-100 [html.light_&]:text-slate-700"
+              >
+                Sample: Python Mutable Default
+              </button>
+              <button
+                type="button"
+                disabled={sourceText.trim().length < 15 || generating}
+                onClick={() => handleGenerateTopic()}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-400 to-indigo-500 px-5 py-2.5 text-xs font-semibold text-slate-950 disabled:opacity-45"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                {generating ? "Extracting Trap..." : "Extract Misconception & Launch"}
+              </button>
+            </div>
           </div>
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[11px] text-slate-400">Try:</span>
-          {QUICK_TOPICS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              disabled={generating}
-              onClick={() => {
-                setCustomTopic(t);
-                handleGenerateTopic(t);
-              }}
-              className="rounded-full border border-slate-700/80 bg-slate-900/70 px-3 py-1 font-mono text-[11px] text-slate-300 hover:border-cyan-400/50 hover:text-cyan-200 [html.light_&]:border-slate-300 [html.light_&]:bg-slate-100 [html.light_&]:text-slate-700"
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+        )}
         {genError && (
           <p className="mt-2 text-xs text-rose-400 [html.light_&]:text-rose-600">
             {genError}

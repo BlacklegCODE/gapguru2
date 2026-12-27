@@ -708,8 +708,9 @@ from pydantic import BaseModel
 
 
 class CustomTopicRequest(BaseModel):
-    topic: str
+    topic: str = ""
     education_level: str = "Undergraduate"
+    source_text: str | None = None
 
 
 @router.post("/mindtrace/generate-topic")
@@ -718,22 +719,44 @@ def generate_custom_mindtrace_topic(payload: CustomTopicRequest):
     import re
 
     topic = payload.topic.strip()
-    if len(topic) < 2:
-        raise HTTPException(status_code=400, detail="Please enter a valid topic.")
+    source_text = (payload.source_text or "").strip()
+    if len(topic) < 2 and len(source_text) < 15:
+        raise HTTPException(
+            status_code=400,
+            detail="Please enter a topic or paste at least 15 characters of notes/code.",
+        )
 
-    prompt = (
-        f"You are GapGuru MINDTRACE. Create a 1-question diagnostic scenario for the topic '{topic}' "
-        f"(level: {payload.education_level}).\n"
-        "Return ONLY valid JSON (no markdown fences) with these exact keys:\n"
-        '{\n'
-        '  "title": "short 3-5 word title",\n'
-        '  "prompt": "realistic 2-3 sentence scenario question testing a common misconception",\n'
-        '  "options": ["option A", "option B", "option C", "option D"],\n'
-        '  "correct_index": 1,\n'
-        '  "explanation": "clear 1-2 sentence explanation of why the correct option is right",\n'
-        '  "challenge_prompt": "a Socratic follow-up question to challenge the misconception"\n'
-        '}'
-    )
+    if source_text:
+        prompt = (
+            f"You are GapGuru MINDTRACE. A student pasted the following study notes or code "
+            f"(level: {payload.education_level}):\n\n"
+            f"\"\"\"\n{source_text[:3000]}\n\"\"\"\n\n"
+            "Identify the trickiest concept or most common misconception trap in this material, "
+            "and create a 1-question diagnostic scenario testing it.\n"
+            "Return ONLY valid JSON (no markdown fences) with these exact keys:\n"
+            '{\n'
+            '  "title": "short 3-5 word title",\n'
+            '  "prompt": "realistic 2-3 sentence scenario question testing a common misconception from the pasted material",\n'
+            '  "options": ["option A", "option B", "option C", "option D"],\n'
+            '  "correct_index": 1,\n'
+            '  "explanation": "clear 1-2 sentence explanation of why the correct option is right",\n'
+            '  "challenge_prompt": "a Socratic follow-up question to challenge the misconception"\n'
+            '}'
+        )
+    else:
+        prompt = (
+            f"You are GapGuru MINDTRACE. Create a 1-question diagnostic scenario for the topic '{topic}' "
+            f"(level: {payload.education_level}).\n"
+            "Return ONLY valid JSON (no markdown fences) with these exact keys:\n"
+            '{\n'
+            '  "title": "short 3-5 word title",\n'
+            '  "prompt": "realistic 2-3 sentence scenario question testing a common misconception",\n'
+            '  "options": ["option A", "option B", "option C", "option D"],\n'
+            '  "correct_index": 1,\n'
+            '  "explanation": "clear 1-2 sentence explanation of why the correct option is right",\n'
+            '  "challenge_prompt": "a Socratic follow-up question to challenge the misconception"\n'
+            '}'
+        )
     try:
         raw = gemini.generate_text(prompt)
         cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.IGNORECASE)

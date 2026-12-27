@@ -292,7 +292,8 @@ export const apiClient = {
 
   generateCustomMindtraceTopic: (
     topic: string,
-    education_level = "Undergraduate"
+    education_level = "Undergraduate",
+    source_text?: string
   ) =>
     request<{
       topic: string;
@@ -304,6 +305,6 @@ export const apiClient = {
       challenge_prompt: string;
     }>("/mindtrace/generate-topic", {
       method: "POST",
-      body: JSON.stringify({ topic, education_level }),
+      body: JSON.stringify({ topic, education_level, source_text }),
     }),
 };
