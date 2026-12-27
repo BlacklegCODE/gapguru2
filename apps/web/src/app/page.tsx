@@ -79,7 +79,22 @@ const MINDTRACE_STAGES = [
 export default function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [activeStage, setActiveStage] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [heroDemoChoice, setHeroDemoChoice] = useState<"on" | "on2" | null>(
+    null
+  );
   const currentStage = MINDTRACE_STAGES[activeStage];
+
+  useEffect(() => {
+    const onScroll = () => {
+      const max =
+        document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -142,6 +157,14 @@ export default function LandingPage() {
   return (
     <div ref={rootRef} className="relative min-h-screen overflow-hidden">
       <Floating3DScene />
+
+      {/* Top Cyan Scroll-Progress Bar */}
+      <div className="pointer-events-none fixed left-0 right-0 top-0 z-50 h-0.5 bg-transparent">
+        <div
+          className="h-full origin-left bg-gradient-to-r from-cyan-400 to-indigo-500 shadow-[0_0_12px_rgba(34,211,238,0.75)] transition-transform duration-75"
+          style={{ transform: `scaleX(${scrollProgress})` }}
+        />
+      </div>
 
       <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070a12]/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-8">
@@ -235,32 +258,90 @@ export default function LandingPage() {
             </Link>
           </div>
 
+          {/* Hero 5-Second Demo Mini-Widget */}
+          <div
+            data-hero-stagger
+            className="glass-panel rounded-xl border-cyan-400/25 p-4"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-cyan-300">
+                5-Second Diagnosis Demo
+              </span>
+              <span className="font-mono text-[10px] text-slate-400">
+                Click an option
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs font-medium text-slate-200">
+              In Python, checking <code className="text-cyan-300">x in my_list</code> inside a{" "}
+              <code className="text-cyan-300">for</code> loop of <code className="text-cyan-300">n</code> items is:
+            </p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setHeroDemoChoice("on")}
+                className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition ${
+                  heroDemoChoice === "on"
+                    ? "border-rose-400/60 bg-rose-500/20 text-rose-200 [html.light_&]:bg-rose-100 [html.light_&]:text-rose-900"
+                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-cyan-400/40"
+                }`}
+              >
+                A. O(n)
+              </button>
+              <button
+                type="button"
+                onClick={() => setHeroDemoChoice("on2")}
+                className={`rounded-lg border px-3 py-1.5 font-mono text-xs transition ${
+                  heroDemoChoice === "on2"
+                    ? "border-emerald-400/60 bg-emerald-500/20 text-emerald-200 [html.light_&]:bg-emerald-100 [html.light_&]:text-emerald-900"
+                    : "border-white/10 bg-white/[0.03] text-slate-300 hover:border-cyan-400/40"
+                }`}
+              >
+                B. O(n²)
+              </button>
+            </div>
+            {heroDemoChoice && (
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5 text-xs">
+                <span className="text-slate-300">
+                  {heroDemoChoice === "on"
+                    ? "MINDTRACE Diagnosis: List membership is O(n) per iteration, making the loop O(n²)."
+                    : "Verified! Using a set instead of a list drops the lookup to O(1)."}
+                </span>
+                <Link
+                  href="/mindtrace"
+                  className="font-mono text-[11px] font-semibold text-cyan-300 hover:text-cyan-200"
+                >
+                  Full Loop →
+                </Link>
+              </div>
+            )}
+          </div>
+
           <div
             data-hero-stagger
             className="grid grid-cols-3 gap-6 border-t border-white/[0.08] pt-6"
           >
             <div>
-              <div className="font-mono text-sm font-semibold text-white">
-                Python, DBMS, Stats
+              <div className="font-mono text-lg font-bold text-cyan-300">
+                6 Stages
               </div>
               <div className="mt-0.5 text-xs text-slate-400">
-                Curated college subjects
+                Investigate to Star Map
               </div>
             </div>
             <div>
-              <div className="font-mono text-sm font-semibold text-white">
-                EN · हिंदी · मराठी
+              <div className="font-mono text-lg font-bold text-indigo-300">
+                100%
               </div>
               <div className="mt-0.5 text-xs text-slate-400">
-                Multilingual tutoring
+                Voice &amp; Multilingual Ready
               </div>
             </div>
             <div>
-              <div className="font-mono text-sm font-semibold text-white">
-                6-Step Loop
+              <div className="font-mono text-lg font-bold text-emerald-300">
+                ∞ Topics
               </div>
               <div className="mt-0.5 text-xs text-slate-400">
-                Verified transfer mastery
+                Any subject or pasted notes
               </div>
             </div>
           </div>
