@@ -13,6 +13,7 @@ import {
   Orbit,
 } from "lucide-react";
 import { Floating3DScene } from "@/components/motion/Floating3DScene";
+import { Roadmap3D } from "@/components/motion/Roadmap3D";
 import { Tilt3DCard } from "@/components/motion/Tilt3DCard";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
@@ -267,19 +268,18 @@ export default function LandingPage() {
 
         {/* 3D Floating MINDTRACE Crystal Core */}
         <div className="perspective-1200 lg:col-span-5">
-          <Tilt3DCard intensity={10}>
+          <Tilt3DCard intensity={14}>
             <div
               data-core-float
-              className="glass-panel overflow-hidden rounded-xl p-3"
+              className="preserve-3d relative mx-auto aspect-square w-full max-w-md"
             >
-              <div className="relative aspect-square overflow-hidden rounded-lg border border-white/[0.06] bg-[#040814]">
-                <Image
-                  src="/images/mindtrace-core.jpg"
-                  alt="MINDTRACE 3D Neural Core"
-                  fill
-                  className="object-cover"
-                />
-              </div>
+              <div className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-cyan-400/25 via-indigo-400/20 to-white/20 blur-3xl animate-pulse" />
+              <Image
+                src="/images/mindtrace-core.png"
+                alt="MINDTRACE 3D Neural Core"
+                fill
+                className="object-contain brightness-110 contrast-110 drop-shadow-[0_0_50px_rgba(34,211,238,0.55)]"
+              />
             </div>
           </Tilt3DCard>
         </div>
@@ -292,6 +292,71 @@ export default function LandingPage() {
             <p className="font-mono text-xs uppercase tracking-widest text-cyan-400">
               How MINDTRACE Works
             </p>
+      {/* How to Use GapGuru — 3D Moving Roadmap */}
+      <section className="relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-4 sm:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-cyan-300">
+              How It Works
+            </p>
+            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Your 4-step{" "}
+              <span className="font-editorial font-normal italic text-cyan-300">
+                3D learning roadmap
+              </span>
+            </h2>
+          </div>
+          <Link
+            href="/subjects"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-cyan-300 hover:text-cyan-200"
+          >
+            Start Step 01 <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <Roadmap3D />
+
+        {/* Visual Topic & AI Core Showcase */}
+        <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2">
+          <div className="glass-panel overflow-hidden rounded-2xl border-cyan-400/20">
+            <div className="relative h-48 w-full">
+              <Image
+                src="/images/roadmap-neural-path.jpg"
+                alt="Neural learning roadmap path"
+                fill
+                className="object-cover"
+              />
+            </div>
+            <div className="p-4">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-cyan-300">
+                Adaptive Path
+              </p>
+              <p className="mt-1 text-sm text-slate-300">
+                Every topic or pasted note maps into a guided diagnostic path.
+              </p>
+            </div>
+          </div>
+
+          <div className="glass-panel overflow-hidden rounded-2xl border-indigo-400/20">
+            <div className="relative h-48 w-full">
+              <Image
+                src="/images/mindtrace-ai-core.jpg"
+                alt="MINDTRACE AI neural core"
+                fill
+                className="object-cover"
+              />
+            </div>
+            <div className="p-4">
+              <p className="font-mono text-[11px] uppercase tracking-wider text-indigo-300">
+                MINDTRACE Core
+              </p>
+              <p className="mt-1 text-sm text-slate-300">
+                Detects hidden misconceptions and updates your 3D Star Map live.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
             <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
               Six steps from{" "}
               <span className="font-editorial font-normal italic text-cyan-300">
