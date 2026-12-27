@@ -268,15 +268,15 @@ function AssessmentContent() {
                       onClick={() => handleSelect(q.id, optIdx)}
                       className={`rounded-xl border px-4 py-3 text-left text-sm transition ${
                         showCorrect
-                          ? "border-emerald-400 bg-emerald-500/20 text-emerald-100"
+                          ? "border-emerald-400 bg-emerald-500/20 text-emerald-100 [html.light_&]:bg-emerald-100 [html.light_&]:text-emerald-950"
                           : showWrong
-                            ? "border-rose-400 bg-rose-500/20 text-rose-100"
+                            ? "border-rose-400 bg-rose-500/20 text-rose-100 [html.light_&]:bg-rose-100 [html.light_&]:text-rose-950"
                             : selected
-                              ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
-                              : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700"
+                              ? "border-cyan-400 bg-cyan-500/20 text-cyan-100 [html.light_&]:bg-cyan-100 [html.light_&]:text-slate-950"
+                              : "border-slate-800 bg-slate-950/60 text-slate-300 hover:border-slate-700 [html.light_&]:border-slate-300 [html.light_&]:bg-white/80 [html.light_&]:text-slate-800"
                       }`}
                     >
-                      <span className="mr-2 font-mono text-xs text-slate-400">
+                      <span className="mr-2 font-mono text-xs opacity-75">
                         {String.fromCharCode(65 + optIdx)}.
                       </span>
                       {opt}

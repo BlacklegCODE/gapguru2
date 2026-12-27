@@ -389,7 +389,7 @@ function MindtraceContent() {
                   onClick={() => setInitialAnswer(idx)}
                   className={`rounded-xl border p-4 text-left text-sm transition ${
                     initialAnswer === idx
-                      ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
+                      ? "border-cyan-400 bg-cyan-500/20 text-cyan-100 [html.light_&]:bg-cyan-100 [html.light_&]:text-slate-950"
                       : "border-slate-800 bg-slate-950/65 text-slate-300 hover:border-slate-700"
                   }`}
                 >
@@ -621,7 +621,7 @@ function MindtraceContent() {
                     onClick={() => setTransferAnswer(idx)}
                     className={`rounded-xl border p-4 text-left text-sm transition ${
                       transferAnswer === idx
-                        ? "border-cyan-400 bg-cyan-500/20 text-cyan-100"
+                        ? "border-cyan-400 bg-cyan-500/20 text-cyan-100 [html.light_&]:bg-cyan-100 [html.light_&]:text-slate-950"
                         : "border-slate-800 bg-slate-950/65 text-slate-300 hover:border-slate-700"
                     }`}
                   >

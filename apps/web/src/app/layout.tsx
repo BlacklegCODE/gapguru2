@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import Image from "next/image";
 import "./globals.css";
 import { AppStateProvider } from "@/context/AppStateContext";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LenisGsapProvider } from "@/components/motion/LenisGsapProvider";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-code",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "GapGuru // MINDTRACE — Neural Learning Companion",
@@ -17,7 +30,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html
+      lang="en"
+      className={`dark ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+    >
       <body className="min-h-screen bg-[#030712] font-sans text-slate-100 antialiased selection:bg-cyan-500/30 selection:text-cyan-100">
         {/* Global Futuristic Cosmos Background Image + Cyber Grid */}
         <div className="pointer-events-none fixed inset-0 -z-20">
