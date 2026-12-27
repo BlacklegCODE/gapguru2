@@ -10,12 +10,15 @@ import {
   CheckCircle2,
   Lightbulb,
   MessageSquareText,
+  Mic,
+  MicOff,
   Orbit,
   RotateCcw,
   ShieldAlert,
   Sparkles,
 } from "lucide-react";
 import { useAppState } from "@/context/AppStateContext";
+import { useVoiceInput } from "@/hooks/useVoiceInput";
 import { MINDTRACE_SCENARIOS } from "@/data/mockCurriculum";
 import { apiClient, getStoredToken } from "@/lib/api/client";
 import {
@@ -70,6 +73,7 @@ function MindtraceContent() {
   const [evaluation, setEvaluation] = useState<TeachbackEvaluation | null>(
     null
   );
+  const voice = useVoiceInput();
   const [liveTransferQ, setLiveTransferQ] = useState<{
     prompt: string;
     options: string[];
@@ -530,23 +534,63 @@ function MindtraceContent() {
 
         {stage === "teachback" && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-cyan-300">
                 <MessageSquareText className="h-4 w-4" />
                 Stage 04 // Teach Back in Your Own Words
               </span>
-              <button
-                type="button"
-                onClick={() =>
-                  setTeachbackText(
-                    "A confounding third variable like heavy rain or prior math prep can drive both variables at once, so correlation alone never proves causation."
-                  )
-                }
-                className="rounded-lg border border-indigo-400/35 bg-indigo-500/15 px-3 py-1 font-mono text-[11px] text-indigo-200"
-              >
-                Fill Strong Teach-Back
-              </button>
+              <div className="flex items-center gap-2">
+                {voice.isSupported && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      voice.isListening
+                        ? voice.stop()
+                        : voice.start((text) => setTeachbackText(text))
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1 font-mono text-[11px] transition ${
+                      voice.isListening
+                        ? "animate-pulse border-rose-400/60 bg-rose-500/20 text-rose-200 [html.light_&]:bg-rose-100 [html.light_&]:text-rose-900"
+                        : "border-cyan-400/35 bg-cyan-500/15 text-cyan-200 hover:border-cyan-400/60 [html.light_&]:bg-cyan-100 [html.light_&]:text-cyan-950"
+                    }`}
+                  >
+                    {voice.isListening ? (
+                      <>
+                        <MicOff className="h-3.5 w-3.5" />
+                        Stop Mic
+                      </>
+                    ) : (
+                      <>
+                        <Mic className="h-3.5 w-3.5" />
+                        Speak Explanation
+                      </>
+                    )}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() =>
+                    setTeachbackText(
+                      "A confounding third variable like heavy rain or prior math prep can drive both variables at once, so correlation alone never proves causation."
+                    )
+                  }
+                  className="rounded-lg border border-indigo-400/35 bg-indigo-500/15 px-3 py-1 font-mono text-[11px] text-indigo-200"
+                >
+                  Fill Strong Teach-Back
+                </button>
+              </div>
             </div>
+
+            {voice.isListening && (
+              <p className="font-mono text-xs text-rose-300 [html.light_&]:text-rose-700">
+                Listening... speak your explanation clearly, then click Stop Mic.
+              </p>
+            )}
+            {voice.error && (
+              <p className="font-mono text-xs text-amber-300 [html.light_&]:text-amber-700">
+                {voice.error}
+              </p>
+            )}
 
             <p className="text-sm text-slate-300">{challenge.promptHint}</p>
 
@@ -574,6 +618,28 @@ function MindtraceContent() {
 
         {stage === "verify" && evaluation && (
           <div className="space-y-6">
+            {evaluation.evaluation === "strong" && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 p-4 [html.light_&]:bg-emerald-50 [html.light_&]:text-emerald-950">
+                <div className="flex items-center gap-3">
+                  <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-400 [html.light_&]:text-emerald-600" />
+                  <div>
+                    <p className="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-300 [html.light_&]:text-emerald-800">
+                      Star Map Node Updated: Unresolved → Corrected
+                    </p>
+                    <p className="text-xs text-slate-300 [html.light_&]:text-slate-700">
+                      Your Teach-Back cleared the misconception rubric.
+                    </p>
+                  </div>
+                </div>
+                <Link
+                  href="/mindtrace/map"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/40 bg-emerald-400/20 px-3 py-1.5 font-mono text-xs font-medium text-emerald-200 hover:bg-emerald-400/30 [html.light_&]:bg-emerald-600 [html.light_&]:text-white"
+                >
+                  <Orbit className="h-3.5 w-3.5" />
+                  View on 3D Star Map
+                </Link>
+              </div>
+            )}
             <div className="rounded-2xl border border-cyan-400/30 bg-slate-950/75 p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-mono text-xs uppercase tracking-widest text-cyan-300">
