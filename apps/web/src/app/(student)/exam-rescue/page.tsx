@@ -18,7 +18,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useAppState } from "@/context/AppStateContext";
-import { apiClient, getStoredToken } from "@/lib/api/client";
+import { ApiClientError, apiClient, getStoredToken, setStoredToken } from "@/lib/api/client";
 import {
   ExamRescueClassification,
   ExamRescuePlan,
@@ -97,9 +97,14 @@ export default function ExamRescuePage() {
         setShowCreateForm(true);
       }
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Could not load exam rescue plans."
-      );
+      if (err instanceof ApiClientError && err.status === 401) {
+        setStoredToken(null);
+        setError("Your session expired. Please sign in again to continue.");
+      } else {
+        setError(
+          err instanceof Error ? err.message : "Could not load exam rescue plans."
+        );
+      }
     } finally {
       setLoading(false);
     }

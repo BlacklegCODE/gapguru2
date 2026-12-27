@@ -5,7 +5,12 @@ import {
   INITIAL_STAR_MAP_NODES,
   INITIAL_SUBJECTS,
 } from "@/data/mockCurriculum";
-import { apiClient, getStoredToken, setStoredToken } from "@/lib/api/client";
+import {
+  ApiClientError,
+  apiClient,
+  getStoredToken,
+  setStoredToken,
+} from "@/lib/api/client";
 import {
   MisconceptionRecord,
   StudentProfile,
@@ -68,33 +73,41 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
     try {
       await apiClient.health();
       setBackendOnline(true);
-
-      const token = getStoredToken();
-      if (token) {
-        const [me, subjRes, mapRes] = await Promise.all([
-          apiClient.getMe(),
-          apiClient.getSubjects(),
-          apiClient.getMindtraceMap(),
-        ]);
-        if (subjRes.subjects?.length) setSubjects(subjRes.subjects);
-        setStarMapNodes(mapRes.nodes ?? []);
-        setLastAssessmentScore(me.last_assessment_score ?? null);
-        // Reset chat history when switching to a different account
-        setProfile((prev) => {
-          if (prev.email && prev.email !== me.email) {
-            setTutorMessages(INITIAL_TUTOR_MESSAGES);
-          }
-          return {
-            name: me.name,
-            email: me.email,
-            educationLevel: me.education_level,
-            preferredLanguage: me.preferred_language,
-            isAuthenticated: true,
-          };
-        });
-      }
     } catch {
       setBackendOnline(false);
+      return;
+    }
+
+    const token = getStoredToken();
+    if (!token) return;
+
+    try {
+      const [me, subjRes, mapRes] = await Promise.all([
+        apiClient.getMe(),
+        apiClient.getSubjects(),
+        apiClient.getMindtraceMap(),
+      ]);
+      if (subjRes.subjects?.length) setSubjects(subjRes.subjects);
+      setStarMapNodes(mapRes.nodes ?? []);
+      setLastAssessmentScore(me.last_assessment_score ?? null);
+      // Reset chat history when switching to a different account
+      setProfile((prev) => {
+        if (prev.email && prev.email !== me.email) {
+          setTutorMessages(INITIAL_TUTOR_MESSAGES);
+        }
+        return {
+          name: me.name,
+          email: me.email,
+          educationLevel: me.education_level,
+          preferredLanguage: me.preferred_language,
+          isAuthenticated: true,
+        };
+      });
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 401) {
+        setStoredToken(null);
+        setProfile(DEFAULT_PROFILE);
+      }
     }
   }, []);
 
