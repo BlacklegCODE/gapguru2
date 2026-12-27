@@ -289,4 +289,21 @@ export const apiClient = {
 
   getMindtraceMap: () =>
     request<{ nodes: MisconceptionRecord[] }>("/mindtrace/map"),
+
+  generateCustomMindtraceTopic: (
+    topic: string,
+    education_level = "Undergraduate"
+  ) =>
+    request<{
+      topic: string;
+      title: string;
+      prompt: string;
+      options: string[];
+      correct_index: number;
+      explanation: string;
+      challenge_prompt: string;
+    }>("/mindtrace/generate-topic", {
+      method: "POST",
+      body: JSON.stringify({ topic, education_level }),
+    }),
 };

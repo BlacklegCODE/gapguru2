@@ -54,7 +54,39 @@ function MindtraceContent() {
       : scenarioKeys[0];
 
   const [selectedTopicId, setSelectedTopicId] = useState(initialTopic);
-  const scenario = MINDTRACE_SCENARIOS[selectedTopicId];
+  const [customScenario, setCustomScenario] = useState<typeof MINDTRACE_SCENARIOS[string] | null>(null);
+
+  useEffect(() => {
+    if (searchParams.get("custom") !== "1") return;
+    try {
+      const raw = sessionStorage.getItem("gapguru_custom_topic");
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        topic: string;
+        title: string;
+        prompt: string;
+        options: string[];
+        correct_index: number;
+        explanation: string;
+        challenge_prompt: string;
+      };
+      const base = MINDTRACE_SCENARIOS[scenarioKeys[0]];
+      setCustomScenario({
+        ...base,
+        topicId: `custom-${parsed.topic.toLowerCase().replace(/\s+/g, "-")}`,
+        topicName: parsed.title || parsed.topic,
+        subjectName: "Custom Topic",
+        initialQuestion: parsed.prompt,
+        initialOptions: parsed.options,
+        transferQuestion: parsed.prompt,
+        transferOptions: parsed.options,
+      });
+    } catch {
+      // Ignore malformed sessionStorage payload
+    }
+  }, [searchParams, scenarioKeys]);
+
+  const scenario = customScenario ?? MINDTRACE_SCENARIOS[selectedTopicId];
 
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [stage, setStage] = useState<MindtraceStage>("investigate");

@@ -704,6 +704,52 @@ def send_tutor_message(
 
 
 # --- MINDTRACE 6-Stage Engine & 3D Star Map ---
+class CustomTopicRequest(BaseModel):
+    topic: str
+    education_level: str = "Undergraduate"
+
+
+@router.post("/mindtrace/generate-topic")
+def generate_custom_mindtrace_topic(payload: CustomTopicRequest):
+    import json
+    import re
+
+    topic = payload.topic.strip()
+    if len(topic) < 2:
+        raise HTTPException(status_code=400, detail="Please enter a valid topic.")
+
+    prompt = (
+        f"You are GapGuru MINDTRACE. Create a 1-question diagnostic scenario for the topic '{topic}' "
+        f"(level: {payload.education_level}).\n"
+        "Return ONLY valid JSON (no markdown fences) with these exact keys:\n"
+        '{\n'
+        '  "title": "short 3-5 word title",\n'
+        '  "prompt": "realistic 2-3 sentence scenario question testing a common misconception",\n'
+        '  "options": ["option A", "option B", "option C", "option D"],\n'
+        '  "correct_index": 1,\n'
+        '  "explanation": "clear 1-2 sentence explanation of why the correct option is right",\n'
+        '  "challenge_prompt": "a Socratic follow-up question to challenge the misconception"\n'
+        '}'
+    )
+    try:
+        raw = gemini.generate_text(prompt)
+        cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", raw.strip(), flags=re.IGNORECASE)
+        data = json.loads(cleaned)
+        return {
+            "topic": topic,
+            "title": data.get("title", topic),
+            "prompt": data["prompt"],
+            "options": data["options"][:4],
+            "correct_index": int(data.get("correct_index", 0)),
+            "explanation": data.get("explanation", ""),
+            "challenge_prompt": data.get("challenge_prompt", ""),
+        }
+    except AIProviderError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=500, detail=f"Failed to generate topic: {exc}") from exc
+
+
 @router.post("/mindtrace/sessions")
 def start_mindtrace_session(
     payload: MindtraceStartRequest,
