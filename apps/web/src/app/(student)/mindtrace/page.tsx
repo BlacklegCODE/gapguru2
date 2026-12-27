@@ -70,7 +70,8 @@ function MindtraceContent() {
         explanation: string;
         challenge_prompt: string;
       };
-      const base = MINDTRACE_SCENARIOS[scenarioKeys[0]];
+      const firstKey = Object.keys(MINDTRACE_SCENARIOS)[0];
+      const base = MINDTRACE_SCENARIOS[firstKey];
       setCustomScenario({
         ...base,
         topicId: `custom-${parsed.topic.toLowerCase().replace(/\s+/g, "-")}`,
@@ -84,7 +85,7 @@ function MindtraceContent() {
     } catch {
       // Ignore malformed sessionStorage payload
     }
-  }, [searchParams, scenarioKeys]);
+  }, [searchParams]);
 
   const scenario = customScenario ?? MINDTRACE_SCENARIOS[selectedTopicId];
 
@@ -125,7 +126,7 @@ function MindtraceContent() {
     if (t && scenarioKeys.includes(t)) {
       setSelectedTopicId(t);
     }
-  }, [searchParams, scenarioKeys]);
+  }, [searchParams]);
 
   useEffect(() => {
     if (!stageCardRef.current) return;
