@@ -12,6 +12,7 @@ import {
   Globe2,
   Orbit,
 } from "lucide-react";
+import { Crystal3D } from "@/components/motion/Crystal3D";
 import { Floating3DScene } from "@/components/motion/Floating3DScene";
 import { Roadmap3D } from "@/components/motion/Roadmap3D";
 import { Tilt3DCard } from "@/components/motion/Tilt3DCard";
@@ -417,20 +418,10 @@ export default function LandingPage() {
 
         {/* 3D Floating MINDTRACE Crystal Core */}
         <div className="perspective-1200 lg:col-span-5 lg:self-start lg:-mt-4">
-          <Tilt3DCard intensity={14}>
-            <div
-              data-core-float
-              className="preserve-3d relative mx-auto aspect-square w-full max-w-md"
-            >
-              <div className="pointer-events-none absolute inset-8 rounded-full bg-gradient-to-tr from-cyan-400/25 via-indigo-400/20 to-white/20 blur-3xl animate-pulse" />
-              <Image
-                src="/images/mindtrace-core.png"
-                alt="MINDTRACE 3D Neural Core"
-                fill
-                className="object-contain brightness-110 contrast-110 drop-shadow-[0_0_50px_rgba(34,211,238,0.55)]"
-              />
-            </div>
-          </Tilt3DCard>
+          <div className="relative mx-auto aspect-square w-full max-w-md">
+            <div className="pointer-events-none absolute inset-10 rounded-full bg-gradient-to-tr from-cyan-400/20 via-indigo-400/15 to-white/10 blur-3xl animate-pulse" />
+            <Crystal3D />
+          </div>
         </div>
       </section>
 
