@@ -704,6 +704,9 @@ def send_tutor_message(
 
 
 # --- MINDTRACE 6-Stage Engine & 3D Star Map ---
+from pydantic import BaseModel
+
+
 class CustomTopicRequest(BaseModel):
     topic: str
     education_level: str = "Undergraduate"
