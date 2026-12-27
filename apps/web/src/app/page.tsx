@@ -1,45 +1,84 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ArrowUpRight, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  BrainCircuit,
+  Compass,
+  Globe2,
+  Orbit,
+} from "lucide-react";
+import { Floating3DScene } from "@/components/motion/Floating3DScene";
+import { Tilt3DCard } from "@/components/motion/Tilt3DCard";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const PROTOCOL_NODES = [
-  { id: "01", label: "01 / INVESTIGATE", x: 64, y: 52 },
-  { id: "02", label: "02 / DIAGNOSE", x: 210, y: 120 },
-  { id: "03", label: "03 / CHALLENGE", x: 145, y: 215 },
-  { id: "04", label: "04 / TEACH BACK", x: 295, y: 270 },
-  { id: "05", label: "05 / VERIFY", x: 220, y: 365 },
-  { id: "06", label: "06 / STAR MAP", x: 350, y: 420 },
-];
-
-const CAPABILITIES = [
-  { title: "DIAGNOSTIC ENGINE", href: "/dashboard" },
-  { title: "MISCONCEPTION LAB", href: "/dashboard" },
-  { title: "MINDTRACE", href: "/dashboard" },
-  { title: "MULTILINGUAL TUTOR", href: "/dashboard" },
-  { title: "NEURAL STAR MAP", href: "/dashboard" },
+const MINDTRACE_STAGES = [
+  {
+    step: "01",
+    title: "Investigate",
+    desc: "Capture both your selected answer and the reasoning behind it.",
+    badge: "Reasoning Capture",
+    previewLabel: "Sample Student Input",
+    previewText:
+      "“I chose O(n) because the loop runs once, even though there is a nested lookup inside.”",
+  },
+  {
+    step: "02",
+    title: "Diagnose",
+    desc: "Surface a likely misconception hypothesis backed by your own words.",
+    badge: "Misconception Hypothesis",
+    previewLabel: "AI Diagnosis",
+    previewText:
+      "Detected assumption: treating list membership (`x in arr`) as O(1) instead of O(n) inside a loop.",
+  },
+  {
+    step: "03",
+    title: "Challenge",
+    desc: "Test your mental model with a targeted counterexample or analogy.",
+    badge: "Counterexample",
+    previewLabel: "Targeted Prompt",
+    previewText:
+      "“If `arr` has 100,000 items, how many comparisons happen on the worst-case iteration?”",
+  },
+  {
+    step: "04",
+    title: "Teach Back",
+    desc: "Explain the corrected concept in your own words against a rubric.",
+    badge: "Rubric Check",
+    previewLabel: "Student Explanation",
+    previewText:
+      "“Scanning a list is O(n) per iteration, so n iterations make it O(n²); a set makes lookups O(1).”",
+  },
+  {
+    step: "05",
+    title: "Verify Transfer",
+    desc: "Apply the concept to a fresh scenario to confirm understanding.",
+    badge: "Transfer Check",
+    previewLabel: "New Scenario",
+    previewText:
+      "“Optimize `find_duplicates(ids)` from O(n²) to O(n) using the same principle.”",
+  },
+  {
+    step: "06",
+    title: "Star Map",
+    desc: "Track Corrected, Developing, and Unresolved concepts over time.",
+    badge: "Mastery Status: Corrected",
+    previewLabel: "Knowledge Node Updated",
+    previewText:
+      "Node `Time Complexity · Nested Lookups` transitioned from Unresolved → Corrected.",
+  },
 ];
 
 export default function LandingPage() {
   const rootRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [activeCapability, setActiveCapability] = useState<number>(2);
-
-  useEffect(() => {
-    const onScroll = () => {
-      const doc = document.documentElement;
-      const max = doc.scrollHeight - doc.clientHeight;
-      setScrollProgress(max > 0 ? (window.scrollY / max) * 100 : 0);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const [activeStage, setActiveStage] = useState(0);
+  const currentStage = MINDTRACE_STAGES[activeStage];
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -48,23 +87,50 @@ export default function LandingPage() {
     if (prefersReduced) return;
 
     const ctx = gsap.context(() => {
-      gsap.from("[data-hero-reveal]", {
-        y: 28,
+      gsap.from("[data-hero-stagger]", {
+        y: 32,
         opacity: 0,
+        rotationX: -10,
+        transformPerspective: 900,
         duration: 0.85,
-        stagger: 0.12,
+        stagger: 0.1,
         ease: "power3.out",
       });
 
-      gsap.from("[data-briefing-reveal]", {
+      gsap.to("[data-core-float]", {
+        y: -16,
+        rotationY: 8,
+        rotationX: 5,
+        duration: 4.2,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
+
+      gsap.from("[data-stage-card]", {
         scrollTrigger: {
-          trigger: "[data-briefing-section]",
-          start: "top 75%",
+          trigger: "[data-stages-grid]",
+          start: "top 84%",
         },
-        y: 24,
+        y: 38,
         opacity: 0,
-        duration: 0.7,
-        stagger: 0.1,
+        rotationX: -10,
+        transformPerspective: 1000,
+        duration: 0.75,
+        stagger: 0.08,
+        ease: "power2.out",
+      });
+
+      gsap.from("[data-showcase-panel]", {
+        scrollTrigger: {
+          trigger: "[data-showcase-panel]",
+          start: "top 86%",
+        },
+        y: 40,
+        opacity: 0,
+        rotationX: -8,
+        transformPerspective: 1100,
+        duration: 0.8,
         ease: "power2.out",
       });
     }, rootRef);
@@ -72,323 +138,286 @@ export default function LandingPage() {
     return () => ctx.revert();
   }, []);
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
-    <div ref={rootRef} className="relative min-h-screen bg-[#09090b] text-[#e5e5e5]">
-      {/* Right-Edge Tactical Scroll Rail */}
-      <div className="pointer-events-none fixed right-3 top-1/2 z-50 hidden h-40 w-[2px] -translate-y-1/2 bg-white/10 md:block">
-        <div
-          className="w-full bg-[#d92323] shadow-[0_0_10px_#d92323] transition-all duration-150"
-          style={{ height: `${Math.max(12, scrollProgress)}%` }}
-        />
-      </div>
+    <div ref={rootRef} className="relative min-h-screen overflow-hidden">
+      <Floating3DScene />
 
-      {/* Sticky Tactical Navbar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#09090b]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-3 group">
-            <span className="flex h-7 w-7 items-center justify-center border border-[#d92323]/60 bg-[#d92323]/10 font-tactical-mono text-xs font-bold text-[#d92323]">
-              GG
+      <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070a12]/80 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-8">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-cyan-500/30 bg-cyan-500/10">
+              <Compass className="h-4 w-4 text-cyan-400" />
+            </div>
+            <span className="font-mono text-sm font-semibold tracking-tight text-white">
+              GapGuru
             </span>
-            <span className="font-tactical-mono text-xs tracking-[0.22em] text-[#a1a1aa] uppercase transition-colors group-hover:text-white">
-              GAPGURU <span className="text-white/30">/</span> MINDTRACE
-            </span>
-          </Link>
+          </div>
 
-          <nav className="flex items-center gap-6 font-tactical-mono text-[11px] tracking-[0.2em] uppercase">
+          <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             <Link
-              href="#briefing"
-              className="hidden text-[#a1a1aa] transition-colors hover:text-white md:inline-block"
+              href="/mindtrace/map"
+              className="hidden rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-cyan-500/40 sm:inline-flex"
             >
-              BRIEFING
-            </Link>
-            <Link
-              href="#capabilities"
-              className="hidden text-[#a1a1aa] transition-colors hover:text-white md:inline-block"
-            >
-              MODULES
-            </Link>
-            <Link
-              href="/dashboard"
-              className="hidden text-[#a1a1aa] transition-colors hover:text-white sm:inline-block"
-            >
-              WORKSPACE
-            </Link>
-            <Link
-              href="/register"
-              className="text-[#a1a1aa] transition-colors hover:text-white"
-            >
-              REGISTER
+              Star Map
             </Link>
             <Link
               href="/login"
-              className="border border-[#d92323]/70 bg-[#d92323]/15 px-3 py-1.5 text-[#ff3b3b] transition-all hover:bg-[#d92323] hover:text-white"
+              className="rounded-lg border border-white/10 bg-white/[0.03] px-3.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-cyan-500/40"
             >
-              LOGIN
+              Sign In
             </Link>
-          </nav>
+            <Link
+              href="/dashboard"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-400 px-3.5 py-1.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300"
+            >
+              Open App
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
       </header>
 
       {/* Hero Section */}
-      <section className="relative flex min-h-[88vh] flex-col items-center justify-center overflow-hidden border-b border-white/10 px-6 py-24 text-center">
-        {/* Atmospheric Vignette & Crosshairs */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(217,35,35,0.16)_0%,rgba(9,9,11,0.92)_68%)]" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#09090b] to-transparent" />
-
-        <div className="relative z-10 max-w-5xl">
+      <section className="relative z-10 mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-20 pt-14 sm:px-8 lg:grid-cols-12 lg:pt-20">
+        <div className="space-y-6 lg:col-span-7">
           <p
-            data-hero-reveal
-            className="mb-4 font-tactical-mono text-xs tracking-[0.35em] text-[#a1a1aa] uppercase"
+            data-hero-stagger
+            className="font-mono text-xs uppercase tracking-[0.2em] text-cyan-400"
           >
-            NEURAL LEARNING &amp; MISCONCEPTION LAB // EN • HI • MR
+            Personalised Learning with MINDTRACE
           </p>
 
           <h1
-            data-hero-reveal
-            className="font-tactical-display text-[clamp(4.5rem,15vw,12rem)] leading-[0.88] tracking-tight text-[#d92323] uppercase drop-shadow-[0_0_35px_rgba(217,35,35,0.28)]"
+            data-hero-stagger
+            className="text-4xl font-bold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl"
           >
-            GAPGURU
+            Understand the{" "}
+            <span className="font-editorial font-normal italic text-cyan-300">
+              thinking.
+            </span>
+            <br />
+            Transform the{" "}
+            <span className="font-editorial font-normal italic text-indigo-300">
+              learning.
+            </span>
           </h1>
 
           <p
-            data-hero-reveal
-            className="mx-auto mt-6 max-w-xl font-tactical-mono text-xs leading-relaxed tracking-[0.12em] text-[#a1a1aa] uppercase sm:text-sm"
+            data-hero-stagger
+            className="max-w-xl text-base leading-relaxed text-slate-300"
           >
-            Understand the thinking. Transform the learning. Evidence-based
-            misconception detection, teach-back verification, and adaptive AI
-            tutoring.
-          </p>
-
-          <div
-            data-hero-reveal
-            className="mt-10 flex flex-wrap items-center justify-center gap-4"
-          >
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-2 border border-[#d92323] bg-[#d92323] px-7 py-3.5 font-tactical-mono text-xs font-semibold tracking-[0.22em] text-white uppercase transition-all hover:bg-[#b91c1c]"
-            >
-              ENTER WORKSPACE <ArrowUpRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 border border-white/20 bg-white/5 px-7 py-3.5 font-tactical-mono text-xs tracking-[0.22em] text-[#e5e5e5] uppercase transition-all hover:border-white/50 hover:bg-white/10"
-            >
-              STUDENT LOGIN
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Briefing + Tactical Route Map Section */}
-      <section
-        id="briefing"
-        data-briefing-section
-        className="mx-auto grid max-w-7xl grid-cols-1 gap-16 border-b border-white/10 px-6 py-24 lg:grid-cols-12 lg:items-center"
-      >
-        <div className="lg:col-span-6">
-          <div
-            data-briefing-reveal
-            className="mb-5 flex items-center gap-4 font-tactical-mono text-[11px] tracking-[0.25em] text-[#71717a] uppercase"
-          >
-            <span className="flex items-center gap-2 text-[#d92323]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#d92323]" />
-              BRIEFING
+            Instead of just marking answers right or wrong, GapGuru investigates
+            why you chose an answer, surfaces the underlying misconception,
+            challenges it in{" "}
+            <span className="font-mono text-sm text-cyan-200">
+              English, हिंदी, or मराठी
             </span>
-            <span>•</span>
-            <span>RECORD 2612-A</span>
-          </div>
-
-          <h2
-            data-briefing-reveal
-            className="font-tactical-display text-6xl leading-[0.92] text-[#d92323] uppercase sm:text-7xl"
-          >
-            THE ROAD TO
-            <br />
-            MASTERY.
-          </h2>
-
-          <p
-            data-briefing-reveal
-            className="mt-6 max-w-lg text-sm leading-relaxed text-[#a1a1aa] sm:text-base"
-          >
-            Solve diagnostic challenges, surface hidden misconceptions, and
-            verify real understanding through teach-back. GapGuru maps every
-            concept you master on a living Star Map.
+            , and verifies transfer mastery.
           </p>
 
-          <p
-            data-briefing-reveal
-            className="mt-4 max-w-lg text-sm leading-relaxed text-[#71717a]"
-          >
-            Practice solo or with your AI tutor in English, Hindi, or Marathi.
-            Every reasoning step is analyzed in real time.
-          </p>
-
-          <div data-briefing-reveal className="mt-9">
+          <div data-hero-stagger className="flex flex-wrap items-center gap-3 pt-1">
             <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-3 border border-white/25 px-6 py-3 font-tactical-mono text-xs tracking-[0.22em] text-[#e5e5e5] uppercase transition-all hover:border-[#d92323] hover:bg-[#d92323]/10 hover:text-white"
+              href="/mindtrace"
+              className="inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-cyan-300"
             >
-              MINDTRACE PROTOCOL
+              <BrainCircuit className="h-4 w-4" />
+              Start MINDTRACE
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+            <Link
+              href="/mindtrace/map"
+              className="inline-flex items-center gap-2 rounded-lg border border-white/12 bg-white/[0.03] px-5 py-2.5 text-sm font-medium text-slate-100 transition-colors hover:border-cyan-500/40"
+            >
+              <Orbit className="h-4 w-4 text-cyan-400" />
+              Explore 3D Star Map
             </Link>
           </div>
-        </div>
 
-        {/* Tactical SVG Route Map */}
-        <div
-          data-briefing-reveal
-          className="relative flex items-center justify-center lg:col-span-6"
-        >
-          <div className="relative w-full max-w-md border border-white/10 bg-[#0d0d10] p-6">
-            <div className="mb-3 flex items-center justify-between font-tactical-mono text-[10px] tracking-[0.2em] text-[#71717a] uppercase">
-              <span>VECTOR // COGNITIVE_PATH</span>
-              <span className="text-[#d92323]">ACTIVE</span>
-            </div>
-
-            <svg
-              viewBox="0 0 420 460"
-              className="h-auto w-full"
-              aria-label="MINDTRACE 6-step diagnostic route"
-            >
-              {/* Connecting Path */}
-              <polyline
-                fill="none"
-                stroke="#d92323"
-                strokeWidth="1.75"
-                strokeOpacity="0.85"
-                points={PROTOCOL_NODES.map((n) => `${n.x},${n.y}`).join(" ")}
-              />
-
-              {/* Nodes */}
-              {PROTOCOL_NODES.map((node) => (
-                <g key={node.id}>
-                  <circle
-                    cx={node.x}
-                    cy={node.y}
-                    r="5"
-                    fill="#d92323"
-                    className="drop-shadow-[0_0_8px_rgba(217,35,35,0.9)]"
-                  />
-                  <circle
-                    cx={node.x}
-                    cy={node.y}
-                    r="11"
-                    fill="none"
-                    stroke="#d92323"
-                    strokeOpacity="0.3"
-                  />
-                  <text
-                    x={node.x + 14}
-                    y={node.y + 4}
-                    fill="#d4d4d8"
-                    fontSize="10"
-                    fontFamily="var(--font-mono), monospace"
-                    letterSpacing="0.14em"
-                  >
-                    {node.label}
-                  </text>
-                </g>
-              ))}
-            </svg>
-          </div>
-        </div>
-      </section>
-
-      {/* Atmospheric Feature Strip */}
-      <section className="mx-auto max-w-7xl border-b border-white/10 px-6 py-16">
-        <div className="relative overflow-hidden border border-white/10 bg-gradient-to-br from-[#16161a] via-[#0e0e11] to-[#1a0b0b] p-8 sm:p-14">
-          <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-end">
+          <div
+            data-hero-stagger
+            className="grid grid-cols-3 gap-6 border-t border-white/[0.08] pt-6"
+          >
             <div>
-              <p className="font-tactical-mono text-[11px] tracking-[0.25em] text-[#71717a] uppercase">
-                03 <span className="mx-2 text-[#d92323]">/</span> NIGHT WATCH
-                DIAGNOSTICS
-              </p>
-              <h3 className="mt-3 font-tactical-display text-4xl text-white uppercase sm:text-5xl">
-                EVIDENCE-BASED MISCONCEPTION DETECTION
-              </h3>
+              <div className="font-mono text-sm font-semibold text-white">
+                Python, DBMS, Stats
+              </div>
+              <div className="mt-0.5 text-xs text-slate-400">
+                Curated college subjects
+              </div>
             </div>
-            <Link
-              href="/dashboard"
-              aria-label="Open Diagnostics"
-              className="flex h-11 w-11 shrink-0 items-center justify-center border border-white/20 text-white transition-colors hover:border-[#d92323] hover:bg-[#d92323]"
-            >
-              <Plus className="h-5 w-5" />
-            </Link>
+            <div>
+              <div className="font-mono text-sm font-semibold text-white">
+                EN · हिंदी · मराठी
+              </div>
+              <div className="mt-0.5 text-xs text-slate-400">
+                Multilingual tutoring
+              </div>
+            </div>
+            <div>
+              <div className="font-mono text-sm font-semibold text-white">
+                6-Step Loop
+              </div>
+              <div className="mt-0.5 text-xs text-slate-400">
+                Verified transfer mastery
+              </div>
+            </div>
           </div>
+        </div>
+
+        {/* 3D Floating MINDTRACE Crystal Core */}
+        <div className="perspective-1200 lg:col-span-5">
+          <Tilt3DCard intensity={10}>
+            <div
+              data-core-float
+              className="glass-panel overflow-hidden rounded-xl p-3"
+            >
+              <div className="relative aspect-square overflow-hidden rounded-lg border border-white/[0.06] bg-[#040814]">
+                <Image
+                  src="/images/mindtrace-core.jpg"
+                  alt="MINDTRACE 3D Neural Core"
+                  fill
+                  className="object-cover"
+                />
+              </div>
+            </div>
+          </Tilt3DCard>
         </div>
       </section>
 
-      {/* Massive Stacked Interactive Typography List */}
-      <section
-        id="capabilities"
-        className="mx-auto max-w-7xl border-b border-white/10 px-6 py-24"
-      >
-        <div className="flex flex-col items-center text-center">
-          {CAPABILITIES.map((item, idx) => {
-            const isActive = activeCapability === idx;
+      {/* 6-Stage MINDTRACE Pipeline */}
+      <section className="relative z-10 mx-auto max-w-6xl px-4 py-16 sm:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <p className="font-mono text-xs uppercase tracking-widest text-cyan-400">
+              How MINDTRACE Works
+            </p>
+            <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Six steps from{" "}
+              <span className="font-editorial font-normal italic text-cyan-300">
+                misconception
+              </span>{" "}
+              to verified mastery
+            </h2>
+          </div>
+          <Link
+            href="/mindtrace"
+            className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-cyan-400 hover:text-cyan-300"
+          >
+            Try it now <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div
+          data-stages-grid
+          className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"
+        >
+          {MINDTRACE_STAGES.map((item, idx) => {
+            const isActive = idx === activeStage;
             return (
-              <Link
-                key={item.title}
-                href={item.href}
-                onMouseEnter={() => setActiveCapability(idx)}
-                className={`group relative block py-1 font-tactical-display text-[clamp(2.5rem,7.5vw,6.25rem)] leading-[0.95] uppercase transition-colors duration-200 ${
-                  isActive
-                    ? "text-[#d92323]"
-                    : "text-[#e5e5e5]/85 hover:text-[#d92323]"
-                }`}
-              >
-                {item.title}
-              </Link>
+              <Tilt3DCard key={item.step} intensity={6}>
+                <button
+                  type="button"
+                  data-stage-card
+                  aria-pressed={isActive}
+                  onClick={() => setActiveStage(idx)}
+                  className={`glass-panel glass-panel-hover h-full w-full rounded-xl p-5 text-left transition-all ${
+                    isActive
+                      ? "border-cyan-400/60 bg-cyan-950/20 shadow-[0_0_24px_rgba(34,211,238,0.12)]"
+                      : ""
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-medium text-cyan-400">
+                      {item.step}
+                    </span>
+                    {isActive && (
+                      <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] text-cyan-300">
+                        Active
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-2 text-base font-semibold text-white">
+                    {item.title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
+                    {item.desc}
+                  </p>
+                </button>
+              </Tilt3DCard>
             );
           })}
         </div>
+
+        {/* Live Stage Mini-Preview */}
+        <div className="glass-panel mt-6 rounded-xl border-cyan-400/25 p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono text-xs font-semibold text-cyan-400">
+                STAGE {currentStage.step}
+              </span>
+              <span className="text-sm font-semibold text-white">
+                {currentStage.title}
+              </span>
+            </div>
+            <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2.5 py-0.5 font-mono text-[11px] text-cyan-300">
+              {currentStage.badge}
+            </span>
+          </div>
+          <p className="mt-3 font-mono text-xs uppercase tracking-wider text-slate-400">
+            {currentStage.previewLabel}
+          </p>
+          <p className="mt-1.5 text-sm leading-relaxed text-slate-200">
+            {currentStage.previewText}
+          </p>
+        </div>
       </section>
 
-      {/* Full-Bleed Crimson Footer / CTA */}
-      <footer className="relative overflow-hidden bg-[#c81e1e] px-6 pb-8 pt-20 text-[#09090b]">
-        <div className="mx-auto max-w-7xl text-center">
-          <div className="select-none font-tactical-display text-[clamp(4.5rem,18vw,14rem)] leading-[0.82] tracking-tight text-[#09090b]/85 uppercase">
-            MINDTRACE
-          </div>
-
-          <div className="mt-10 flex flex-col items-center gap-4">
-            <p className="font-tactical-mono text-xs font-semibold tracking-[0.28em] text-[#09090b] uppercase">
-              SYSTEM IS LIVE
-            </p>
-            <Link
-              href="/dashboard"
-              className="border border-[#09090b]/40 bg-[#09090b]/10 px-8 py-3.5 font-tactical-mono text-xs font-semibold tracking-[0.24em] text-[#09090b] uppercase transition-all hover:bg-[#09090b] hover:text-white"
-            >
-              OPEN WORKSPACE
-            </Link>
-          </div>
-
-          <div className="mt-20 flex flex-wrap items-center justify-between gap-4 border-t border-[#09090b]/20 pt-6 font-tactical-mono text-[11px] font-medium tracking-[0.2em] text-[#09090b]/80 uppercase">
-            <div className="flex items-center gap-6">
-              <Link href="/dashboard" className="hover:text-white">
-                DASHBOARD
-              </Link>
-              <Link href="/login" className="hover:text-white">
-                LOGIN
-              </Link>
-              <Link href="/register" className="hover:text-white">
-                REGISTER
-              </Link>
+      {/* Subject Showcase */}
+      <section className="relative z-10 mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-8">
+        <Tilt3DCard intensity={5}>
+          <div
+            data-showcase-panel
+            className="glass-panel grid grid-cols-1 items-center gap-8 overflow-hidden rounded-xl p-6 sm:p-8 lg:grid-cols-12"
+          >
+            <div className="space-y-4 lg:col-span-6">
+              <h2 className="text-2xl font-bold tracking-tight text-white">
+                Diagnostic assessments, multilingual tutoring, and a{" "}
+                <span className="font-editorial font-normal italic text-cyan-300">
+                  3D Star Map
+                </span>
+              </h2>
+              <p className="text-sm leading-relaxed text-slate-300">
+                Start with a short diagnostic in Python, DBMS, or Statistics to
+                uncover topic-level gaps, then resolve misconceptions in MINDTRACE
+                and watch your Star Map update in real time.
+              </p>
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-slate-300">
+                  <Globe2 className="h-3.5 w-3.5 text-cyan-400" /> English · हिंदी · मराठी
+                </span>
+                <Link
+                  href="/assessment"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-1.5 text-xs font-semibold text-cyan-300 transition-colors hover:bg-cyan-500/20"
+                >
+                  Take Diagnostic <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={scrollToTop}
-              className="cursor-pointer hover:text-white"
-            >
-              BACK TO TOP
-            </button>
+
+            <div className="lg:col-span-6">
+              <div className="relative h-60 overflow-hidden rounded-lg border border-white/[0.08] sm:h-72">
+                <Image
+                  src="/images/learning-nodes.jpg"
+                  alt="Python, DBMS, and Statistics visual overview"
+                  fill
+                  className="object-cover"
+                />
+              </div>
+            </div>
           </div>
-        </div>
-      </footer>
+        </Tilt3DCard>
+      </section>
     </div>
   );
 }
