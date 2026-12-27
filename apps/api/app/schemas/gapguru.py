@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -100,3 +101,24 @@ class TeachbackRequest(BaseModel):
 
 class TransferRequest(BaseModel):
     selected_option_index: int = Field(ge=0, le=3)
+
+
+class ExamRescueCreateRequest(BaseModel):
+    subject_id: str = Field(min_length=1, max_length=64)
+    exam_date: date
+    daily_minutes: int = Field(ge=15, le=480)
+    goal: str | None = Field(default=None, max_length=400)
+
+
+class ExamRescueTaskUpdateRequest(BaseModel):
+    status: Literal["pending", "completed"]
+
+
+class ExamRescueTopicTip(BaseModel):
+    topic_id: str
+    coaching_tip: str
+
+
+class ExamRescueAiGuidance(BaseModel):
+    sprint_summary: str
+    topic_tips: list[ExamRescueTopicTip] = Field(default_factory=list)

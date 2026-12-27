@@ -5,6 +5,7 @@ from sqlalchemy import (
     JSON,
     Boolean,
     Column,
+    Date,
     DateTime,
     Float,
     ForeignKey,
@@ -167,3 +168,52 @@ class MisconceptionEvent(Base):
     event_type = Column(String(32), nullable=False)
     evidence = Column(JSON, nullable=False)
     created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
+
+
+class ExamRescuePlan(Base):
+    __tablename__ = "exam_rescue_plans"
+
+    id = Column(String(36), primary_key=True, default=new_uuid)
+    student_id = Column(String(36), ForeignKey("profiles.id"), nullable=False, index=True)
+    subject_id = Column(String(64), ForeignKey("subjects.id"), nullable=False, index=True)
+    exam_date = Column(Date, nullable=False)
+    daily_minutes = Column(Integer, nullable=False)
+    goal = Column(Text, nullable=True)
+    status = Column(String(24), default="active", nullable=False)
+    readiness_score = Column(Integer, default=0, nullable=False)
+    readiness_breakdown = Column(JSON, nullable=False)
+    ai_summary = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utc_now, nullable=False)
+    updated_at = Column(DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False)
+
+
+class ExamRescueTopic(Base):
+    __tablename__ = "exam_rescue_topics"
+    __table_args__ = (UniqueConstraint("plan_id", "topic_id", name="uq_plan_topic"),)
+
+    id = Column(String(36), primary_key=True, default=new_uuid)
+    plan_id = Column(String(36), ForeignKey("exam_rescue_plans.id"), nullable=False, index=True)
+    topic_id = Column(String(64), ForeignKey("topics.id"), nullable=False, index=True)
+    priority_rank = Column(Integer, nullable=False)
+    classification = Column(String(32), nullable=False)
+    reason = Column(Text, nullable=False)
+    recommended_action = Column(String(200), nullable=False)
+    action_type = Column(String(32), nullable=False)
+    target_route = Column(String(200), nullable=False)
+    target_minutes = Column(Integer, nullable=False)
+    evidence_snapshot = Column(JSON, nullable=False)
+
+
+class ExamRescueTask(Base):
+    __tablename__ = "exam_rescue_tasks"
+
+    id = Column(String(36), primary_key=True, default=new_uuid)
+    plan_id = Column(String(36), ForeignKey("exam_rescue_plans.id"), nullable=False, index=True)
+    day_number = Column(Integer, nullable=False)
+    topic_id = Column(String(64), ForeignKey("topics.id"), nullable=True)
+    title = Column(String(240), nullable=False)
+    action_type = Column(String(32), nullable=False)
+    target_route = Column(String(200), nullable=False)
+    duration_minutes = Column(Integer, nullable=False)
+    status = Column(String(24), default="pending", nullable=False)
+    completed_at = Column(DateTime(timezone=True), nullable=True)

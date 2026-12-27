@@ -10,6 +10,7 @@ import {
   Bot,
   BrainCircuit,
   CheckCircle2,
+  Flame,
   Orbit,
 } from "lucide-react";
 import { useAppState } from "@/context/AppStateContext";
@@ -79,14 +80,24 @@ export default function DashboardPage() {
           </p>
         </div>
 
-        <Link
-          href="/mindtrace"
-          className="inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-4 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300"
-        >
-          <BrainCircuit className="h-4 w-4" />
-          Launch MINDTRACE
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href="/exam-rescue"
+            className="inline-flex items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/15 px-4 py-2.5 text-xs font-semibold text-amber-200 transition-colors hover:bg-amber-500/25"
+          >
+            <Flame className="h-4 w-4 text-amber-400" />
+            Rescue My Exam
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+          <Link
+            href="/mindtrace"
+            className="inline-flex items-center gap-2 rounded-lg bg-cyan-400 px-4 py-2.5 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-300"
+          >
+            <BrainCircuit className="h-4 w-4" />
+            Launch MINDTRACE
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
       </div>
 
       {/* KPI Row */}

@@ -1,5 +1,7 @@
 import {
   DiagnosisOutput,
+  ExamRescuePlan,
+  ExamRescuePlanSummary,
   MindtraceOutcome,
   MisconceptionRecord,
   Subject,
@@ -307,4 +309,39 @@ export const apiClient = {
       method: "POST",
       body: JSON.stringify({ topic, education_level, source_text }),
     }),
+
+  createExamRescuePlan: (payload: {
+    subject_id: string;
+    exam_date: string;
+    daily_minutes: number;
+    goal?: string;
+  }) =>
+    request<{ plan: ExamRescuePlan }>("/exam-rescue/plans", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+
+  listExamRescuePlans: () =>
+    request<{ plans: ExamRescuePlanSummary[] }>("/exam-rescue/plans"),
+
+  getExamRescuePlan: (plan_id: string) =>
+    request<{ plan: ExamRescuePlan }>(`/exam-rescue/plans/${plan_id}`),
+
+  refreshExamRescuePlan: (plan_id: string) =>
+    request<{ plan: ExamRescuePlan }>(`/exam-rescue/plans/${plan_id}/refresh`, {
+      method: "POST",
+    }),
+
+  updateExamRescueTask: (
+    plan_id: string,
+    task_id: string,
+    status: "pending" | "completed"
+  ) =>
+    request<{ task: { id: string; status: "pending" | "completed"; completed_at: string | null } }>(
+      `/exam-rescue/plans/${plan_id}/tasks/${task_id}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      }
+    ),
 };

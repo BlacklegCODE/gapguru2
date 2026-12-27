@@ -8,6 +8,7 @@ import {
   Bot,
   BrainCircuit,
   Compass,
+  Flame,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -24,6 +25,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/exam-rescue", label: "Exam Rescue", icon: Flame },
   { href: "/subjects", label: "Subjects", icon: BookOpen },
   { href: "/assessment", label: "Diagnostic", icon: Activity },
   { href: "/mindtrace", label: "MINDTRACE", icon: BrainCircuit },

@@ -10,6 +10,7 @@ from app.ai.prompts.mindtrace_prompts import (
     build_teachback_prompt,
 )
 from app.ai.prompts.tutor.tutor_prompts import build_tutor_prompt
+from app.api.v1.endpoints.exam_rescue import router as exam_rescue_router
 from app.core.errors import AppError
 from app.core.rate_limit import check_ai_rate_limit
 from app.core.security import (
@@ -52,6 +53,7 @@ from app.schemas.gapguru import (
 from app.services.mindtrace_engine import compute_mindtrace_outcome, validate_transition
 
 router = APIRouter(prefix="/api/v1")
+router.include_router(exam_rescue_router)
 gemini = GeminiAdapter()
 
 MINDTRACE_BANK = {

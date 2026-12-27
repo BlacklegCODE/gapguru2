@@ -123,3 +123,90 @@ export interface StudentProfile {
   preferredLanguage: SupportedLanguage;
   isAuthenticated: boolean;
 }
+
+export type ExamRescueClassification =
+  | "Critical Gap"
+  | "Needs Attention"
+  | "Improving"
+  | "Strong"
+  | "Not Assessed";
+
+export interface ExamRescueTopicItem {
+  id: string;
+  topic_id: string;
+  topic_name: string;
+  priority_rank: number;
+  classification: ExamRescueClassification;
+  reason: string;
+  recommended_action: string;
+  action_type: string;
+  target_route: string;
+  target_minutes: number;
+  evidence_snapshot: {
+    proficiency: number | null;
+    target: number;
+    latest_diagnostic_correct: boolean | null;
+    misconception_status: string | null;
+    mindtrace_outcome: string | null;
+    mindtrace_transfer_correct: boolean | null;
+  };
+}
+
+export interface ExamRescueTaskItem {
+  id: string;
+  day_number: number;
+  topic_id: string | null;
+  topic_name: string | null;
+  title: string;
+  action_type: string;
+  target_route: string;
+  duration_minutes: number;
+  status: "pending" | "completed";
+  completed_at: string | null;
+}
+
+export interface ExamRescueReadinessBreakdown {
+  readiness_score: number;
+  total_topics: number;
+  assessed_topics: number;
+  not_assessed_topics: number;
+  coverage_percent: number;
+  avg_assessed_proficiency: number;
+  unresolved_misconceptions: number;
+  developing_misconceptions: number;
+  corrected_misconceptions: number;
+  misconception_penalty: number;
+  formula: string;
+  disclaimer: string;
+}
+
+export interface ExamRescuePlan {
+  id: string;
+  subject_id: string;
+  subject_name: string;
+  exam_date: string;
+  days_remaining: number;
+  daily_minutes: number;
+  goal: string | null;
+  status: string;
+  readiness_score: number;
+  readiness_breakdown: ExamRescueReadinessBreakdown;
+  ai_summary: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  topics: ExamRescueTopicItem[];
+  tasks: ExamRescueTaskItem[];
+}
+
+export interface ExamRescuePlanSummary {
+  id: string;
+  subject_id: string;
+  subject_name: string;
+  exam_date: string;
+  days_remaining: number;
+  daily_minutes: number;
+  goal: string | null;
+  status: string;
+  readiness_score: number;
+  created_at: string | null;
+}
